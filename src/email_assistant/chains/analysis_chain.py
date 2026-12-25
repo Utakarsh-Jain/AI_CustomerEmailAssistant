@@ -2,12 +2,13 @@ from functools import lru_cache
 from typing import Any
 
 from langchain_core.output_parsers import PydanticOutputParser
-from langchain_core.runnables import Runnable
+from langchain_core.runnables import Runnable, RunnableLambda
 
+from email_assistant.chains.retry import invoke_with_validation_retry
 from email_assistant.llm.provider import get_llm
 from email_assistant.models.analysis import EmailAnalysis
 from email_assistant.models.email import IncomingEmail
-from email_assistant.prompts.analysis_prompts import build_analysis_prompt
+from email_assistant.prompts.analysis_prompt import build_analysis_prompt
 
 
 @lru_cache(maxsize=1)
@@ -20,9 +21,15 @@ def get_analysis_chain() -> Runnable[Any, EmailAnalysis]:
         format_instructions=parser.get_format_instructions(),
     )
 
-    analysis_chain = prompt | get_llm() | parser
+    def run_analysis(inputs: dict[str, Any]) -> EmailAnalysis:
+        return invoke_with_validation_retry(
+            prompt=prompt,
+            llm=get_llm(),
+            parser=parser,
+            inputs=inputs,
+        )
 
-    return analysis_chain
+    return RunnableLambda(run_analysis)
 
 
 def analyze_email(email: IncomingEmail) -> EmailAnalysis:

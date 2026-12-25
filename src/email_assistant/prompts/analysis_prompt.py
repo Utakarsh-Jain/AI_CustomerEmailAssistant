@@ -45,6 +45,10 @@ Return only valid JSON matching the following format:
 
 {format_instructions}
 
+VALIDATION FEEDBACK FROM PREVIOUS ATTEMPT:
+
+{validation_feedback}
+
 Customer name:
 {customer_name}
 
@@ -61,6 +65,7 @@ Customer email body:
             "customer_name",
             "subject",
             "body",
+            "validation_feedback",
         ],
         partial_variables={
             "format_instructions": format_instructions,
