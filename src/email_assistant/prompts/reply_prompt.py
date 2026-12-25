@@ -49,6 +49,10 @@ Body:
 {original_body}
 </customer_email>
 
+VALIDATION FEEDBACK FROM PREVIOUS ATTEMPT:
+
+{validation_feedback}
+
 OUTPUT REQUIREMENTS:
 
 Return only a structured response matching the following
@@ -64,6 +68,7 @@ Pydantic output instructions:
             "customer_name",
             "original_subject",
             "original_body",
+            "validation_feedback",
         ],
         partial_variables={
             "reply_guidelines": REPLY_GUIDELINES,

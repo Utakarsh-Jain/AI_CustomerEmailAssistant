@@ -2,8 +2,9 @@ from functools import lru_cache
 from typing import Any
 
 from langchain_core.output_parsers import PydanticOutputParser
-from langchain_core.runnables import Runnable
+from langchain_core.runnables import Runnable, RunnableLambda
 
+from email_assistant.chains.retry import invoke_with_validation_retry
 from email_assistant.llm.provider import get_llm
 from email_assistant.models.analysis import EmailAnalysis
 from email_assistant.models.email import IncomingEmail
@@ -21,9 +22,15 @@ def get_reply_chain() -> Runnable[Any, EmailReply]:
         format_instructions=parser.get_format_instructions(),
     )
 
-    reply_chain = prompt | get_llm() | parser
+    def run_reply(inputs: dict[str, Any]) -> EmailReply:
+        return invoke_with_validation_retry(
+            prompt=prompt,
+            llm=get_llm(),
+            parser=parser,
+            inputs=inputs,
+        )
 
-    return reply_chain
+    return RunnableLambda(run_reply)
 
 
 def generate_reply(
