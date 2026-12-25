@@ -1,6 +1,5 @@
 from email_assistant.models.email import IncomingEmail
 
-
 SAMPLE_EMAILS: list[IncomingEmail] = [
     IncomingEmail(
         customer_name="Aarav Sharma",
