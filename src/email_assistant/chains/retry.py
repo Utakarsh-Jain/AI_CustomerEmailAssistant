@@ -6,6 +6,9 @@ from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import PromptTemplate
 from pydantic import BaseModel
 
+from email_assistant.config import settings
+from email_assistant.utils.token_limiter import enforce_token_limit
+
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
 
@@ -28,7 +31,12 @@ def invoke_with_validation_retry(
                 "validation_feedback": validation_feedback,
             }
         )
-
+        prompt_text = prompt_value.to_string()
+        enforce_token_limit(
+            text=prompt_text,
+            llm=llm,
+            max_tokens=settings.llm_max_input_tokens,
+        )
         raw_response = llm.invoke(prompt_value)
 
         try:
