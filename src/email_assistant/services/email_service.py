@@ -1,5 +1,9 @@
 from email_assistant.chains.analysis_chain import analyze_email
 from email_assistant.chains.reply_chain import generate_reply
+from email_assistant.core.guardrails import (
+    validate_generated_reply,
+    validate_incoming_email,
+)
 from email_assistant.models.analysis import EmailAnalysis, EmailCategory, Urgency
 from email_assistant.models.email import IncomingEmail
 from email_assistant.models.response import ProcessedEmailResponse
@@ -43,13 +47,14 @@ def requires_human_review(
 
 
 def process_email(email: IncomingEmail) -> ProcessedEmailResponse:
+    validate_incoming_email(email)
     analysis = analyze_email(email)
 
     reply = generate_reply(
         email=email,
         analysis=analysis,
     )
-
+    validate_generated_reply(reply)
     human_review_required = reply.needs_human_review or requires_human_review(
         email, analysis
     )
