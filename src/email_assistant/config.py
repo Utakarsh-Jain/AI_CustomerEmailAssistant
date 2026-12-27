@@ -2,6 +2,10 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+class ConfigurationError(RuntimeError):
+    """Raised when required application configuration is missing."""
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -9,9 +13,10 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    gemini_api_key: SecretStr
-    llm_model: str = "gemini-3.6-flash"
+    gemini_api_key: SecretStr | None = None
+    llm_model: str = "gemini-3.1-flash-lite"
     llm_max_retries: int = 2
+    llm_timeout: float = 60.0
 
 
 settings = Settings()

@@ -28,9 +28,13 @@ dev = [
 ]
 
 
+[project.scripts]
+email-assistant = "email_assistant.main:main"
+email-assistant-api = "email_assistant.api.app:run_api"
+
 [tool.setuptools.packages.find]
-where = ["src"]
-include = ["email_assistant*"]
+where = ["src", "."]
+include = ["email_assistant*", "data", "guidelines"]
 
 
 [tool.black]

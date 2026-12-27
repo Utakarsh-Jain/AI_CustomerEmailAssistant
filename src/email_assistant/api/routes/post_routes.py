@@ -2,25 +2,14 @@ from fastapi import APIRouter, HTTPException
 
 from email_assistant.api.schemas import (
     EmailProcessRequest,
-    HealthResponse,
 )
 from email_assistant.chains.retry import LLMOutputValidationError
 from email_assistant.models.response import ProcessedEmailResponse
-from email_assistant.services.email_service import process_email
+from email_assistant.services.email_service import (
+    process_email as process_email_service,
+)
 
 router = APIRouter()
-
-
-@router.get(
-    "/health",
-    response_model=HealthResponse,
-    tags=["Health"],
-)
-def health_check() -> HealthResponse:
-    return HealthResponse(
-        status="healthy",
-        version="0.1.0",
-    )
 
 
 @router.post(
@@ -32,7 +21,7 @@ def process_customer_email(
     request: EmailProcessRequest,
 ) -> ProcessedEmailResponse:
     try:
-        return process_email(request)
+        return process_email_service(request)
 
     except LLMOutputValidationError as exc:
         raise HTTPException(
