@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 
 from email_assistant.api.routes import router
+from email_assistant.core.exception_handlers import (
+    register_exception_handlers,
+)
 
 
 def create_app() -> FastAPI:
@@ -12,6 +15,8 @@ def create_app() -> FastAPI:
         ),
         version="0.1.0",
     )
+
+    register_exception_handlers(app)
 
     app.include_router(router)
 

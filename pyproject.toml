@@ -17,6 +17,7 @@ dependencies = [
     "pydantic-settings>=2.0",
     "python-dotenv",
     "uvicorn[standard]",
+    "email-validator",
 ]
 
 

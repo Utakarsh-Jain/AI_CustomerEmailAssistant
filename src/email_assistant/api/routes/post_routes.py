@@ -1,12 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from email_assistant.api.schemas import (
     EmailProcessRequest,
-)
-from email_assistant.chains.retry import LLMOutputValidationError
-from email_assistant.core.guardrails import (
-    InputGuardrailError,
-    OutputGuardrailError,
+    ErrorResponse,
 )
 from email_assistant.models.response import ProcessedEmailResponse
 from email_assistant.services.email_service import (
@@ -20,29 +16,26 @@ router = APIRouter()
     "/api/v1/emails/process",
     response_model=ProcessedEmailResponse,
     tags=["Emails"],
+    responses={
+        413: {
+            "model": ErrorResponse,
+            "description": "Token limit exceeded.",
+        },
+        422: {
+            "model": ErrorResponse,
+            "description": "Request validation or input guardrail error.",
+        },
+        502: {
+            "model": ErrorResponse,
+            "description": "AI output validation or safety error.",
+        },
+        500: {
+            "model": ErrorResponse,
+            "description": "Unexpected application error.",
+        },
+    },
 )
 def process_customer_email(
     request: EmailProcessRequest,
 ) -> ProcessedEmailResponse:
-    try:
-        return process_email_service(request)
-
-    except LLMOutputValidationError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=(
-                "The AI model could not generate valid structured "
-                "output after retrying."
-            ),
-        ) from exc
-    except InputGuardrailError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail=str(exc),
-        ) from exc
-
-    except OutputGuardrailError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="Generated reply failed safety validation.",
-        ) from exc
+    return process_email_service(request)
