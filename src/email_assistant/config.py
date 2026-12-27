@@ -1,4 +1,4 @@
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,15 @@ class Settings(BaseSettings):
     llm_model: str = "gemini-3.1-flash-lite"
     llm_max_retries: int = 2
     llm_timeout: float = 60.0
+    llm_max_input_tokens: int = Field(
+        default=6000,
+        gt=0,
+    )
+
+    llm_max_output_tokens: int = Field(
+        default=1500,
+        gt=0,
+    )
 
 
 settings = Settings()

@@ -17,5 +17,5 @@ def get_llm() -> ChatGoogleGenerativeAI:
         model=settings.llm_model,
         api_key=settings.gemini_api_key.get_secret_value(),
         max_retries=settings.llm_max_retries,
-        timeout=settings.llm_timeout,
+        max_output_tokens=settings.llm_max_output_tokens,
     )
